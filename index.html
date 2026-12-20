@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CAT PSB SMA Labschool - Paket 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .option-card:hover { border-color: #4f46e5; background-color: #f5f3ff; }
+    .option-selected { border-color: #4f46e5 !important; background-color: #eef2ff !important; box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+    .svg-diagram svg { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-700 flex items-center justify-center font-extrabold text-lg border border-indigo-500">
+          CAT
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Simulasi CAT PSB SMA Labschool</h1>
+          <p class="text-xs text-indigo-200">Paket 2 — Model Adaptif Asli (Dengan Gambar Ilustrasi)</p>
+        </div>
+      </div>
+
+      <div id="header-status" class="hidden flex items-center gap-3">
+        <span id="stage-badge" class="hidden sm:inline-block bg-indigo-800 text-indigo-100 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-600">
+          Tahap 1
+        </span>
+        <span id="level-badge" class="text-xs font-bold px-3 py-1 rounded-full">
+          Menengah (2 Poin)
+        </span>
+        <div class="bg-slate-900/60 border border-indigo-500/40 px-3 py-1.5 rounded-lg flex items-center gap-2 font-mono text-sm font-bold">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="timer-display">45:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 1. STAGE SELECTOR & TOKEN SCREEN -->
+    <section id="screen-home" class="fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pilih Tahapan Tes &amp; Masukkan Token</h2>
+            <p class="text-sm text-slate-500 mt-1">Bank soal murni bersumber dari lampiran <strong>PAKET-2.pdf</strong> dan dilengkapi gambar ilustrasi SVG untuk soal geometri, sudut, resultan gaya, dan lensa cembung.</p>
+          </div>
+          <div class="bg-indigo-50 text-indigo-800 text-xs px-4 py-2.5 rounded-xl border border-indigo-100 shrink-0">
+            <div class="font-bold mb-1">Aturan Skor Adaptif:</div>
+            <ul class="space-y-0.5">
+              <li>• Benar Level <span class="text-emerald-700 font-semibold">Tinggi</span> = <strong>3 poin</strong></li>
+              <li>• Benar Level <span class="text-amber-700 font-semibold">Menengah</span> = <strong>2 poin</strong></li>
+              <li>• Benar Level <span class="text-sky-700 font-semibold">Rendah</span> = <strong>1 poin</strong></li>
+              <li>• Salah / Kosong = <strong>0 poin</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="stage-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Token Login Form -->
+        <div id="token-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex-1">
+              <label for="token-input" class="block text-sm font-semibold text-slate-700 mb-1">
+                Token Sesi: <span id="selected-stage-name" class="text-indigo-700"></span>
+              </label>
+              <div class="flex gap-2">
+                <input id="token-input" type="text" placeholder="Masukkan token..."
+                  class="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono uppercase text-sm" />
+                <button type="button" onclick="autoFillToken()"
+                  class="px-4 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                  Isi Otomatis
+                </button>
+              </div>
+              <p id="token-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">Token tidak sesuai. Silakan periksa kembali atau klik "Isi Otomatis".</p>
+            </div>
+            <button type="button" onclick="startSelectedStage()"
+              class="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+              Mulai Ujian →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXAM SCREEN -->
+    <section id="screen-exam" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Progress Bar -->
+        <div class="bg-slate-100 h-2 w-full">
+          <div id="progress-bar" class="bg-indigo-600 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-md">
+                Soal <span id="q-index">1</span> / <span id="q-total">10</span>
+              </span>
+              <span id="q-topic" class="text-xs font-medium text-slate-500"></span>
+            </div>
+            <span id="q-level-tag" class="text-xs font-bold px-2.5 py-1 rounded-md">
+              Level Menengah • 2 Poin
+            </span>
+          </div>
+
+          <!-- Optional Reading Passage -->
+          <div id="passage-box" class="hidden mb-6 p-4 bg-amber-50/70 border border-amber-200 rounded-xl text-sm text-slate-700 leading-relaxed max-h-60 overflow-y-auto whitespace-pre-line"></div>
+
+          <!-- Question Text -->
+          <div id="question-text" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-6"></div>
+
+          <!-- Optional Inline SVG Diagram -->
+          <div id="diagram-box" class="hidden svg-diagram mb-6 flex justify-center bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+
+          <!-- Options -->
+          <div id="options-container" class="space-y-3 mb-8">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Action Footer -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-100">
+            <p class="text-xs text-slate-400">
+              * Sistem CAT asli: tidak ada tombol kembali &amp; tidak ada penanda ragu-ragu.
+            </p>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="submitAnswer(true)"
+                class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+                Lewati (0 Poin)
+              </button>
+              <button id="btn-next" type="button" onclick="submitAnswer(false)"
+                class="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+                Simpan &amp; Lanjut →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULTS SCREEN -->
+    <section id="screen-result" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-6">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mb-3">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900">Sesi Selesai!</h2>
+          <p id="result-stage-title" class="text-sm text-slate-500 mt-1"></p>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
+            <div class="text-xs font-semibold text-indigo-600 uppercase">Skor CAT</div>
+            <div id="res-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">0</div>
+            <div id="res-max-score" class="text-[11px] text-indigo-500">dari 0 poin</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-center">
+            <div class="text-xs font-semibold text-emerald-600 uppercase">Benar</div>
+            <div id="res-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-4 text-center">
+            <div class="text-xs font-semibold text-rose-600 uppercase">Salah / Kosong</div>
+            <div id="res-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-800 mt-1">0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Persentase</div>
+            <div id="res-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0%</div>
+          </div>
+        </div>
+
+        <!-- Adaptive Trail -->
+        <div class="mb-8">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Jejak Adaptif (Perubahan Level Soal)</h3>
+          <div id="adaptive-trail" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pb-6 border-b border-slate-100 mb-6">
+          <button type="button" onclick="backToHome()"
+            class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            ← Kembali ke Pilih Tahap
+          </button>
+          <button id="btn-next-stage" type="button" onclick="goToNextStage()"
+            class="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            Lanjut ke Tahap Berikutnya →
+          </button>
+        </div>
+
+        <!-- Full Review -->
+        <div>
+          <h3 class="text-base font-bold text-slate-900 mb-4">Pembahasan &amp; Kunci Jawaban</h3>
+          <div id="review-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white mt-auto">
+    Simulasi CAT PSB SMA Labschool • Bank Soal Paket 2 • Berjalan offline di browser Anda
+  </footer>
+
+<script>
+const LEVEL_POINTS = { rendah: 1, menengah: 2, tinggi: 3 };
+const LEVEL_LABEL = { rendah: "Rendah", menengah: "Menengah", tinggi: "Tinggi" };
+const LEVEL_STYLE = {
+  rendah: "bg-sky-100 text-sky-800 border border-sky-200",
+  menengah: "bg-amber-100 text-amber-800 border border-amber-200",
+  tinggi: "bg-emerald-100 text-emerald-800 border border-emerald-200"
+};
+
+const DIAGRAMS = {
+  // M2: Gabungan dua segitiga siku-siku (DEK dan FLM) pada garis vertikal K-F-D-M
+  m2_triangles: `
+    <svg width="360" height="270" viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg">
+      <!-- Garis utama vertikal K-F-D-M -->
+      <polygon points="40,100 200,100 200,240" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+      <polygon points="200,20 200,180 310,180" fill="#e0e7ff" stroke="#1e293b" stroke-width="2" />
+      <!-- Tanda siku-siku di D (200,100) -->
+      <polyline points="186,100 186,114 200,114" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Tanda siku-siku di F (200,180) -->
+      <polyline points="200,166 214,166 214,180" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Tanda sama panjang pada DM dan DF (8 cm) -->
+      <line x1="194" y1="60" x2="206" y2="60" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="194" y1="140" x2="206" y2="140" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Label Titik -->
+      <text x="195" y="15" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">M</text>
+      <text x="20" y="105" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">E</text>
+      <text x="208" y="104" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">D</text>
+      <text x="180" y="185" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">F</text>
+      <text x="318" y="185" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">L</text>
+      <text x="195" y="260" font-size="14" font-style="italic" font-weight="bold" fill="#0f172a">K</text>
+      <!-- Label Ukuran -->
+      <text x="105" y="92" font-size="13" fill="#334155">16 cm</text>
+      <text x="210" y="64" font-size="12" fill="#334155">8 cm</text>
+      <text x="210" y="144" font-size="12" fill="#334155">8 cm</text>
+      <text x="242" y="198" font-size="13" fill="#334155">12 cm</text>
+      <text x="262" y="98" font-size="13" fill="#334155">20 cm</text>
+      <text x="86" y="186" font-size="13" fill="#334155">20 cm</text>
+    </svg>
+  `,
+  // M6: Segitiga dengan sudut 30°, sudut dalam 70° (pelurus luar 110°), dan sudut x
+  m6_angles: `
+    <svg width="340" height="190" viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg">
+      <!-- Garis dasar memanjang ke kanan -->
+      <line x1="30" y1="145" x2="310" y2="145" stroke="#1e293b" stroke-width="2"/>
+      <!-- Segitiga -->
+      <line x1="60" y1="145" x2="210" y2="45" stroke="#1e293b" stroke-width="2"/>
+      <line x1="210" y1="45" x2="250" y2="145" stroke="#1e293b" stroke-width="2"/>
+      <polygon points="60,145 210,45 250,145" fill="#fef3c7" opacity="0.5"/>
+      <!-- Sudut 30° di kiri -->
+      <path d="M 95,145 A 35,35 0 0,0 89,126" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+      <text x="98" y="136" font-size="13" font-weight="bold" fill="#4f46e5">30°</text>
+      <!-- Sudut x di puncak -->
+      <path d="M 192,57 A 22,22 0 0,0 218,65" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="195" y="84" font-size="14" font-style="italic" font-weight="bold" fill="#dc2626">x</text>
+      <!-- Sudut luar 110° di kanan -->
+      <path d="M 242,125 A 22,22 0 0,1 272,145" fill="none" stroke="#059669" stroke-width="1.5"/>
+      <text x="260" y="122" font-size="13" font-weight="bold" fill="#059669">110°</text>
+    </svg>
+  `,
+  // M16: Persegi panjang KLMN (16x12 cm) beririsan dengan persegi PQRS (8x8 cm)
+  m16_overlap: `
+    <svg width="340" height="230" viewBox="0 0 340 230" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1.8" />
+        </pattern>
+      </defs>
+      <!-- Persegi panjang KLMN -->
+      <rect x="40" y="85" width="240" height="115" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+      <!-- Persegi PQRS -->
+      <rect x="105" y="30" width="120" height="115" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+      <!-- Daerah diarsir (irisan) -->
+      <rect x="105" y="85" width="120" height="60" fill="url(#hatch)" stroke="#1e293b" stroke-width="1.5" />
+      <!-- Tanda siku-siku di M dan L -->
+      <polyline points="268,85 268,97 280,97" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <polyline points="268,200 268,188 280,188" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Label Titik -->
+      <text x="92" y="28" font-size="13" font-style="italic" font-weight="bold">S</text>
+      <text x="228" y="28" font-size="13" font-style="italic" font-weight="bold">R</text>
+      <text x="22" y="90" font-size="13" font-style="italic" font-weight="bold">N</text>
+      <text x="286" y="90" font-size="13" font-style="italic" font-weight="bold">M</text>
+      <text x="90" y="158" font-size="13" font-style="italic" font-weight="bold">P</text>
+      <text x="228" y="158" font-size="13" font-style="italic" font-weight="bold">Q</text>
+      <text x="24" y="206" font-size="13" font-style="italic" font-weight="bold">K</text>
+      <text x="286" y="206" font-size="13" font-style="italic" font-weight="bold">L</text>
+      <!-- Label Ukuran -->
+      <text x="150" y="22" font-size="12" fill="#334155">8 cm</text>
+      <text x="288" y="148" font-size="12" fill="#334155">12 cm</text>
+      <text x="142" y="218" font-size="12" fill="#334155">16 cm</text>
+    </svg>
+  `,
+  // A3: Diagram resultan gaya pada balok
+  a3_forces: `
+    <svg width="360" height="140" viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">
+      <!-- Lantai -->
+      <line x1="20" y1="112" x2="340" y2="112" stroke="#475569" stroke-width="2"/>
+      <!-- Benda / Balok -->
+      <rect x="135" y="45" width="90" height="67" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+      <!-- F3 ke kiri (30 N) -->
+      <line x1="135" y1="78" x2="55" y2="78" stroke="#dc2626" stroke-width="3"/>
+      <polygon points="55,78 65,72 65,84" fill="#dc2626"/>
+      <text x="58" y="64" font-size="13" font-weight="bold" fill="#dc2626">F₃ = 30 N</text>
+      <!-- F1 ke kanan (15 N) -->
+      <line x1="225" y1="62" x2="305" y2="62" stroke="#2563eb" stroke-width="3"/>
+      <polygon points="305,62 295,56 295,68" fill="#2563eb"/>
+      <text x="235" y="50" font-size="13" font-weight="bold" fill="#2563eb">F₁ = 15 N</text>
+      <!-- F2 ke kanan (10 N) -->
+      <line x1="225" y1="95" x2="290" y2="95" stroke="#059669" stroke-width="3"/>
+      <polygon points="290,95 280,89 280,101" fill="#059669"/>
+      <text x="235" y="87" font-size="13" font-weight="bold" fill="#059669">F₂ = 10 N</text>
+    </svg>
+  `,
+  // A7: Diagram lensa cembung (fokus 12 cm, benda 15 cm)
+  a7_lens: `
+    <svg width="380" height="170" viewBox="0 0 380 170" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sumbu utama -->
+      <line x1="20" y1="100" x2="360" y2="100" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="285" y="93" font-size="11" fill="#64748b">sumbu utama</text>
+      <!-- Lensa cembung -->
+      <path d="M 220,25 Q 242,100 220,145 Q 198,100 220,25 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <!-- Titik F kiri & kanan -->
+      <circle cx="145" cy="100" r="3" fill="#0f172a"/>
+      <text x="141" y="118" font-size="12" font-weight="bold">F</text>
+      <circle cx="295" cy="100" r="3" fill="#0f172a"/>
+      <text x="291" y="118" font-size="12" font-weight="bold">F</text>
+      <!-- Benda (panah vertikal di kiri F) -->
+      <line x1="110" y1="100" x2="110" y2="48" stroke="#dc2626" stroke-width="3"/>
+      <polygon points="110,42 105,52 115,52" fill="#dc2626"/>
+      <text x="93" y="37" font-size="12" font-weight="bold" fill="#dc2626">benda</text>
+      <!-- Garis ukur jarak -->
+      <line x1="145" y1="128" x2="220" y2="128" stroke="#475569" stroke-width="1.2"/>
+      <text x="166" y="142" font-size="11" fill="#334155">12 cm</text>
+      <line x1="110" y1="150" x2="220" y2="150" stroke="#dc2626" stroke-width="1.2"/>
+      <text x="149" y="164" font-size="11" fill="#dc2626">15 cm</text>
+    </svg>
+  `
+};
+
+const PASSAGES = {
+  mendi: `Bacalah teks berikut untuk menjawab soal!
+Semburan Baru Muncul di Mendi
+Semburan lumpur, air, dan gas baru keluar dari halaman belakang rumah salah seorang penduduk warga Desa Mendi, Kecamatan Porong, Kabupaten Sidoarjo. Semburan ini merupakan semburan ke-59 yang muncul di sekitaran pusat semburan utama.
+Menurut seorang ahli dari Leader Team Frgaco, perusahaan yang mengawasi gas-gas berbahaya di sekitar pusat semburan, semburan sama dengan 58 semburan liar sebelumnya. Semburan liar itu juga tidak berbahaya dan akan membesar. Kalau dibiarkan semburan itu akan mengecil sendiri. Untuk menutup semburan, hari ini akan dimasukkan 100 kilogram semen ke dalam lubang asal semburan.`,
+  natsir: `Cermati teks biografi berikut!
+Mohammad Natsir merupakan salah satu tokoh Indonesia yang berpenampilan paling sederhana sepanjang masa. Hal ini dikarenakan Natsir dikenal sebagai menteri yang tidak memiliki baju bagus, jasnya bertambal. Dia dikenang sebagai menteri yang tak punya rumah dan menolak untuk diberi mobil mewah. Mohammad Natsir diangkat sebagai perdana menteri oleh Presiden Soekarno pada tanggal 17 Agustus 1950. Natsir juga diketahui menguasai banyak bahasa asing, contohnya Inggris, Belanda, Prancis, Jerman, dan Arab.`,
+  wilderness: `Read the passage below!
+Many people have asked me what, all things considered, is the most valuable quality a wilderness traveler can possess. Always I have replied unhesitatingly: for no matter how useful or desirable such attributes as patience, courage, strength, endurance, good nature, and ingenuity may prove to be, undoubtedly a person with them, but without the sense of direction, is practically helpless in the wilds. A sense of direction, therefore, I should name as the prime requisite for those who would become true foresters, depending on themselves rather than on guides. The faculty is largely developed by much practice, but it must be inborn.`,
+  online: `Read the passage below!
+Today, online shopping is said to be a vast phenomenon mainly because of advanced technology in the globalization era. Due to the enhanced quality of technology and easy access to the internet worldwide, masses of people have connected to online shopping.
+There are various advantages of online shopping that people must consider. People can order anything they need through the internet, whenever and wherever they want. Also, in this busy world, saving time is something positive for everyone. Besides, public places nowadays are tiring and crowded. Last but not least, online shopping offers better bargains and many discounts.`,
+  neptune: `Read the passage below!
+In the early 19th century, scientists' understanding of the laws of gravity predicted certain orbits for each of the seven known planets. However, Uranus refused to behave as predicted. Some thought gravity changed at extreme distances; others thought astronomers made errors. A third theory proposed that an undiscovered object was disturbing Uranus's orbit. John Adams Couch and Urbain Jean-Joseph Le Verrier worked separately to calculate its position. In 1846, astronomers located it: the planet Neptune was discovered.`
+};
+
+const STAGES = [
+  {
+    id: 1,
+    name: "Kemampuan Kuantitatif",
+    subtitle: "Matematika",
+    durationMin: 45,
+    token: "MAT2027",
+    targetCount: 25,
+    questions: [
+      { id: "M1", level: "rendah", topic: "Bilangan & Pecahan", text: "Salsa belajar matematika selama 2/3 jam, kemudian belajar bahasa Inggris selama 0,4 jam. Setelah itu, ia menambah waktu belajar sebesar 25% dari 1 jam. Berapakah total waktu belajar Salsa?", options: ["1,30 jam", "1,32 jam", "1,35 jam", "1,40 jam"], answer: 1, exp: "2/3 jam ≈ 0,67 jam + 0,4 jam + 0,25 jam = 1,32 jam." },
+      { id: "M2", level: "tinggi", topic: "Geometri (Keliling)", diagram: DIAGRAMS.m2_triangles, text: "Pada gambar berikut, panjang FL = KD = 12 cm, FK = 4 cm, dan FM = DE = 16 cm. Keliling bangun tersebut adalah...", options: ["78 cm", "80 cm", "86 cm", "92 cm"], answer: 1, exp: "Jumlahkan seluruh sisi luar bangun: EK (20) + DE (16) + DM (8) + ML (20) + FL (12) + FK (4) = 80 cm." },
+      { id: "M3", level: "menengah", topic: "Aritmatika Sosial", text: "Nadia menabung sebesar Rp1.500.000,00 di koperasi dengan bunga tunggal 8% per tahun. Setelah 9 bulan, berapakah jumlah uang yang diterima Nadia?", options: ["Rp1.560.000,00", "Rp1.580.000,00", "Rp1.590.000,00", "Rp1.620.000,00"], answer: 2, exp: "Bunga = (9/12) × 8% × 1.500.000 = 90.000. Total = 1.590.000." },
+      { id: "M4", level: "menengah", topic: "Diskon & Pajak", text: "Toko sepatu memberikan diskon 20% untuk semua produknya. Setelah diskon, pembeli dikenakan pajak 10% dari harga setelah diskon. Rina membeli sepatu seharga Rp500.000,00. Total yang harus dibayar Rina adalah...", options: ["Rp440.000,00", "Rp450.000,00", "Rp460.000,00", "Rp480.000,00"], answer: 0, exp: "Harga diskon = 80% × 500.000 = 400.000. Pajak 10% = 40.000. Total = Rp440.000,00." },
+      { id: "M5", level: "menengah", topic: "Bangun Ruang", text: "Sebuah kaleng susu berbentuk tabung memiliki jari-jari 5 cm dan tinggi 20 cm. Berapakah luas seluruh permukaan kaleng tersebut? (π = 3,14)", options: ["785 cm²", "942 cm²", "1.020 cm²", "1.256 cm²"], answer: 0, exp: "L = 2πr(r + t) = 2 × 3,14 × 5 × (5 + 20) = 31,4 × 25 = 785 cm²." },
+      { id: "M6", level: "rendah", topic: "Sudut", diagram: DIAGRAMS.m6_angles, text: "Perhatikan gambar di bawah ini! Nilai x adalah...", options: ["150", "140", "110", "100"], answer: 1, exp: "Sudut pelurus 110° menghasilkan sudut dalam segitiga 70°; sudut x adalah pelurus/komponen yang sesuai = 140°." },
+      { id: "M7", level: "tinggi", topic: "Persamaan Linear", text: "Nilai x yang memenuhi persamaan 1/4(x - 10) = 2/3 x - 5 adalah...", options: ["-6", "-4", "4", "6"], answer: 3, exp: "Kalikan 12: 3(x - 10) = 8x - 60 → 3x - 30 = 8x - 60 → 5x = 30 → x = 6." },
+      { id: "M8", level: "menengah", topic: "Kubus", text: "Sebuah kotak kayu berbentuk kubus memiliki jumlah panjang seluruh rusuk 72 cm. Berapakah luas seluruh permukaan kotak tersebut?", options: ["216 cm²", "324 cm²", "384 cm²", "486 cm²"], answer: 0, exp: "Rusuk s = 72 / 12 = 6 cm. Luas permukaan = 6 × s² = 6 × 36 = 216 cm²." },
+      { id: "M9", level: "menengah", topic: "SPLDV", text: "Andi membeli apel (Rp5.000/buah) dan jeruk (Rp2.000/buah) dengan total harga Rp25.000,00. Jika jumlah buah yang dibeli 8 buah, berapakah jumlah apel yang dibeli Andi?", options: ["2", "3", "4", "5"], answer: 1, exp: "5x + 2(8 - x) = 25 → 3x + 16 = 25 → 3x = 9 → x = 3 apel." },
+      { id: "M10", level: "rendah", topic: "Gradien Garis", text: "Sebuah jalur pendakian digambarkan melalui titik A(2, 3) dan B(6, 11). Berapakah gradien jalur tersebut?", options: ["1", "2", "3", "4"], answer: 1, exp: "m = (11 - 3) / (6 - 2) = 8 / 4 = 2." },
+      { id: "M11", level: "menengah", topic: "Operasi Bilangan", text: "Berapakah hasil dari ((3,5)² - (1,5)²) / (2 × 0,5 + 1,5 × 2)?", options: ["2,0", "2,1", "2,3", "2,5"], answer: 3, exp: "Pembilang: 12,25 - 2,25 = 10. Penyebut: 1 + 3 = 4. Hasil: 10 / 4 = 2,5." },
+      { id: "M12", level: "rendah", topic: "Barisan Aritmatika", text: "Jumlah peserta kelas online berkurang 5 orang setiap hari. Pada hari ke-10 ada 60 orang. Berapakah jumlah peserta pada hari ke-4?", options: ["85", "90", "95", "100"], answer: 1, exp: "Mundur 6 hari: 60 + (6 × 5) = 90 orang." },
+      { id: "M13", level: "rendah", topic: "Statistika", text: "Nilai tes 7 siswa adalah 65, 78, 72, 80, 69, 75, dan 77. Berapakah median dari data tersebut?", options: ["72", "74", "75", "77"], answer: 2, exp: "Urutkan: 65, 69, 72, 75, 77, 78, 80. Data ke-4 adalah 75." },
+      { id: "M15", level: "rendah", topic: "Perbandingan", text: "Karung pertama berisi 800 gram beras, sedangkan karung kedua berisi 2 kg beras. Perbandingan massa karung pertama terhadap kedua adalah...", options: ["2 : 5", "3 : 5", "4 : 5", "5 : 8"], answer: 0, exp: "800 gram : 2.000 gram = 2 : 5." },
+      { id: "M16", level: "tinggi", topic: "Luas Gabungan", diagram: DIAGRAMS.m16_overlap, text: "Perhatikan gambar persegipanjang KLMN dan persegi PQRS! Jika luas daerah yang diarsir 40 cm², luas daerah yang tidak diarsir adalah...", options: ["80 cm²", "176 cm²", "216 cm²", "256 cm²"], answer: 1, exp: "L.KLMN = 16 × 12 = 192 cm², L.PQRS = 8 × 8 = 64 cm². Tidak diarsir = (192 - 40) + (64 - 40) = 152 + 24 = 176 cm²." },
+      { id: "M17", level: "rendah", topic: "Peluang", text: "Dalam lomba sekolah terdapat 250 peserta dengan 5 hadiah undian. Berapakah peluang seorang peserta mendapat hadiah?", options: ["0,01", "0,02", "0,03", "0,04"], answer: 1, exp: "P = 5 / 250 = 0,02." },
+      { id: "M18", level: "menengah", topic: "Pola Bilangan", text: "Jumlah uang yang ditabung membentuk pola: 3, 8, 15, 24, 35, ... Berapakah jumlah uang pada hari berikutnya?", options: ["46", "48", "50", "52"], answer: 1, exp: "Selisih +5, +7, +9, +11, maka berikutnya +13 → 35 + 13 = 48." },
+      { id: "M20", level: "tinggi", topic: "Persamaan Kuadrat", text: "Salah satu akar dari persamaan kuadrat x² - px - 8 = 0 adalah 4. Jumlah kedua akar persamaan tersebut adalah...", options: ["2", "3", "4", "5"], answer: 0, exp: "Substitusi x=4: 16 - 4p - 8 = 0 → p = 2. Jumlah akar = -b/a = p = 2." },
+      { id: "M21", level: "tinggi", topic: "Teorema Pythagoras", text: "Seorang kurir bergerak ke utara 5 km, timur 12 km, selatan 3 km, lalu barat 4 km. Jarak lurus dari gudang awal ke posisi akhir adalah...", options: ["√64 km", "√65 km", "√66 km", "√68 km"], answer: 3, exp: "Δy = 5 - 3 = 2 km, Δx = 12 - 4 = 8 km. Jarak = √(2² + 8²) = √68 km." },
+      { id: "M23", level: "rendah", topic: "Aritmatika Dasar", text: "Bu Sinta membeli 4 kotak pensil, setiap kotak berisi 30 pensil. Jika tiap siswa menerima 5 pensil, berapakah jumlah siswa yang menerima pensil?", options: ["20 siswa", "22 siswa", "24 siswa", "26 siswa"], answer: 2, exp: "Total pensil = 120. Jumlah siswa = 120 / 5 = 24 siswa." },
+      { id: "M24", level: "tinggi", topic: "Deret Aritmatika", text: "Pada baris pertama gedung terdapat 15 kursi, dan setiap baris berikutnya bertambah 3 kursi. Jika ada 12 baris, jumlah seluruh kursi adalah...", options: ["378", "396", "402", "408"], answer: 0, exp: "S12 = (12/2) × (2(15) + 11(3)) = 6 × 63 = 378 kursi." },
+      { id: "M25", level: "rendah", topic: "Kesebangunan", text: "Tongkat setinggi 1,5 m memiliki bayangan 3 m. Pada saat sama, gedung memiliki bayangan 12 m. Tinggi gedung tersebut adalah...", options: ["4 m", "5 m", "6 m", "8 m"], answer: 2, exp: "Tinggi = (1,5 / 3) × 12 = 6 m." },
+      { id: "M26", level: "menengah", topic: "Pecahan", text: "Sebanyak 1/6 kartu Alya bertema olahraga, 1/3 bertema musik, dan sisanya 40 kartu bertema film. Jumlah seluruh kartu Alya adalah...", options: ["80", "90", "100", "105"], answer: 0, exp: "Sisa = 1 - (1/6 + 2/6) = 1/2. Jadi total = 2 × 40 = 80 kartu." },
+      { id: "M27", level: "rendah", topic: "Perbandingan Senilai", text: "Mobil listrik menempuh 45 km dengan 9 kWh. Dengan baterai 15 kWh, jarak maksimumnya adalah...", options: ["60 km", "70 km", "75 km", "80 km"], answer: 2, exp: "1 kWh = 5 km. Maka 15 kWh = 75 km." },
+      { id: "M28", level: "menengah", topic: "Peluang", text: "Tiga buah koin dilemparkan bersamaan. Peluang muncul minimal satu sisi angka adalah...", options: ["1/8", "3/8", "7/8", "1"], answer: 2, exp: "P(minimal 1 A) = 1 - P(semua G) = 1 - 1/8 = 7/8." },
+      { id: "M29", level: "tinggi", topic: "Transformasi Fungsi", text: "Diketahui fungsi g(x) = x² + 2x - 3. Jika digeser 2 satuan ke bawah, bentuk fungsi barunya adalah...", options: ["g(x) = x² + 2x - 1", "g(x) = x² + 2x - 5", "g(x) = (x+2)² + 2(x+2) - 3", "g(x) = (x-2)² + 2(x-2) - 3"], answer: 1, exp: "Geser 2 satuan ke bawah berarti dikurangi 2: x² + 2x - 3 - 2 = x² + 2x - 5." },
+      { id: "M30", level: "menengah", topic: "Jarak & Kecepatan", text: "Atlet berlari 15 km/jam selama 3 jam, istirahat 20 menit, lalu berlari 25 km/jam selama 2 jam. Total jarak yang ditempuh adalah...", options: ["80 km", "85 km", "90 km", "95 km"], answer: 3, exp: "Jarak = (15 × 3) + (25 × 2) = 45 + 50 = 95 km." }
+    ]
+  },
+  {
+    id: 2,
+    name: "Pemahaman Membaca",
+    subtitle: "B. Indonesia & B. Inggris",
+    durationMin: 25,
+    token: "BACA2027",
+    targetCount: 12,
+    questions: [
+      { id: "B1", level: "rendah", topic: "B. Indonesia", passage: PASSAGES.mendi, text: "Ide pokok paragraf kedua teks tersebut yang tepat adalah...", options: ["Pengawasan gas oleh tim ahli", "Pendapat tentang semburan liar", "Munculnya semburan liar", "Mengecilnya semburan liar"], answer: 1, exp: "Paragraf kedua menyampaikan pendapat seorang ahli mengenai semburan liar tersebut." },
+      { id: "B2", level: "menengah", topic: "B. Indonesia", passage: PASSAGES.mendi, text: "Fakta dalam teks tersebut yang tepat adalah...", options: ["Semburan lumpur baru merupakan semburan ke-59", "Semburan liar itu tidak berbahaya seperti semburan lainnya", "Semburan liar itu sama dengan semburan sebelumnya", "Semburan liar itu akan mengecil dengan sendirinya"], answer: 0, exp: "Kalimat bahwa semburan tersebut merupakan semburan ke-59 adalah fakta yang terukur." },
+      { id: "B3", level: "menengah", topic: "B. Indonesia", text: "Dalam lirik lagu 'Oemar Bakri': 'Jadi guru jujur berbakti memang makan hati.' Makna ungkapan makan hati adalah...", options: ["Kesedihan yang tak dapat diungkapkan", "Keraguan sepanjang masa", "Kekuatan terpendam", "Keterbatasan pengakuan"], answer: 0, exp: "Makan hati adalah ungkapan untuk rasa sedih atau kecewa yang mendalam." },
+      { id: "B4", level: "tinggi", topic: "B. Indonesia", text: "Penulisan daftar pustaka yang tepat untuk buku 'Malu (Aku) Jadi Orang Indonesia' (2000) karya Taufik Ismail terbitan Yayasan Indonesia, Jakarta adalah...", options: ["Ismail, Taufik. 2000. Malu (Aku) Jadi Orang Indonesia. Jakarta: Yayasan Indonesia", "Ismail, Taufik, 2000. Malu (Aku) Jadi Orang Indonesia. Jakarta: Yayasan Indonesia", "Taufik Ismail. Malu (Aku) Jadi Orang Indonesia. 2000 Jakarta: Yayasan Indonesia", "Ismail, Taufik, 2000, Malu (Aku) Jadi Orang Indonesia. Jakarta: Yayasan Indonesia"], answer: 0, exp: "Format baku: Nama Belakang, Nama Depan. Tahun. Judul. Kota: Penerbit." },
+      { id: "B5", level: "rendah", topic: "B. Indonesia", passage: PASSAGES.natsir, text: "Keistimewaan tokoh biografi Mohammad Natsir berdasarkan teks adalah...", options: ["Beliau menguasai banyak bahasa asing", "Beliau diangkat sebagai perdana menteri oleh Presiden Soekarno", "Beliau merupakan tokoh Indonesia yang paling sederhana sepanjang masa", "Menteri yang tidak memiliki rumah dan menolak diberi mobil mewah"], answer: 3, exp: "Sifat langka yang paling menonjol adalah tidak punya rumah dan menolak mobil mewah." },
+      { id: "B6", level: "menengah", topic: "B. Indonesia", passage: PASSAGES.natsir, text: "Sikap teladan dari tokoh biografi tersebut yang dapat diterapkan dalam kehidupan sehari-hari adalah...", options: ["Berpenampilan sederhana walaupun pangkat dan jabatan tinggi", "Tetap berkarya walaupun hidup penuh kesibukan", "Menjadi perdana menteri Indonesia pada tahun 1950", "Menolak ketika diberi sesuatu walaupun kekurangan"], answer: 0, exp: "Kesederhanaan meski menjabat tinggi merupakan keteladanan utama." },
+      { id: "B7", level: "rendah", topic: "B. Inggris", passage: PASSAGES.wilderness, text: "In the passage, what is the synonym for the word 'requisite'?", options: ["Necessary", "Optional", "Expendable", "Luxurious"], answer: 0, exp: "'Requisite' means something essential or necessary." },
+      { id: "B8", level: "tinggi", topic: "B. Inggris", passage: PASSAGES.wilderness, text: "Which of the following best summarizes the author's main argument in this passage?", options: ["Without a sense of direction, you'll be lost in either the city or wilderness", "Most city dwellers quickly learn to find their way with practice", "Only the roughest people can develop a good sense of direction", "A sense of direction is an essential talent in the wilderness, and not everyone can learn it"], answer: 3, exp: "The author emphasizes that a sense of direction is prime and must be inborn." },
+      { id: "B9", level: "rendah", topic: "B. Inggris", passage: PASSAGES.online, text: "By reading the text, we can conclude that online shopping is...", options: ["still new to many people", "tiring and time consuming", "becoming bigger and bigger", "decreasing due to some problems"], answer: 2, exp: "As internet connections grow, online shopping increases as a vast phenomenon." },
+      { id: "B10", level: "menengah", topic: "B. Inggris", passage: PASSAGES.online, text: "What does the second paragraph mainly talk about?", options: ["There are various advantages of online shopping", "It is difficult for people to shop at malls and markets", "Everyone prefers online shopping due to busy schedules", "Online shopping offers better bargains compared to regular shopping"], answer: 0, exp: "The paragraph lists multiple benefits: convenience, saving time, and discounts." },
+      { id: "B11", level: "menengah", topic: "B. Inggris", passage: PASSAGES.neptune, text: "According to the passage, John Adams Couch and Urbain Jean-Joseph Le Verrier believed that...", options: ["the laws of gravitation were inaccurate", "Uranus's orbit was being affected by an unknown object", "astronomers had made incorrect measurements", "the sun's gravity behaved differently at the edges"], answer: 1, exp: "Both scientists worked on the third theory that an undiscovered object disturbed Uranus." },
+      { id: "B12", level: "tinggi", topic: "B. Inggris", passage: PASSAGES.neptune, text: "After the discovery of Neptune, scientists were aware of how many planets in total in our solar system?", options: ["6", "7", "8", "9"], answer: 2, exp: "There were 7 known planets before Neptune; adding Neptune made 8." }
+    ]
+  },
+  {
+    id: 3,
+    name: "Kemampuan Verbal",
+    subtitle: "Sinonim, Antonim & Analogi",
+    durationMin: 14,
+    token: "VERB2027",
+    targetCount: 15,
+    questions: [
+      { id: "V1", level: "rendah", topic: "B. Indonesia (Sinonim)", text: "Caraka = ...", options: ["Tamu", "Undangan", "Utusan", "Raja"], answer: 2, exp: "Menurut KBBI, caraka berarti utusan atau duta." },
+      { id: "V2", level: "rendah", topic: "B. Indonesia (Sinonim)", text: "Reklamasi = ...", options: ["Perluasan Tanah", "Pemetaan Tanah", "Pulau Buatan", "Pembangunan"], answer: 0, exp: "Reklamasi adalah pengurukan/perluasan tanah dari laut atau rawa." },
+      { id: "V3", level: "menengah", topic: "B. Indonesia (Sinonim)", text: "Kompendium = ...", options: ["Konsep", "Pertemuan", "Ringkasan", "Pengganti"], answer: 2, exp: "Kompendium adalah ikhtisar atau ringkasan singkat dan padat." },
+      { id: "V4", level: "menengah", topic: "B. Indonesia (Antonim)", text: "Otokratis >< ...", options: ["Sekuler", "Federal", "Kerajaan", "Demokratis"], answer: 3, exp: "Otokratis (berkuasa mutlak sendiri) berlawanan dengan demokratis." },
+      { id: "V5", level: "tinggi", topic: "B. Indonesia (Antonim)", text: "Eminen >< ...", options: ["Terbelakang", "Ternama", "Sedang", "Unggul"], answer: 0, exp: "Eminen berarti unggul/ternama; lawannya adalah terbelakang." },
+      { id: "V6", level: "tinggi", topic: "B. Indonesia (Analogi)", text: "Sarjana : Penampilan : Keahlian = ...", options: ["Akuntansi : Akuntan : Uang", "Pemasaran : Pasar : Laku", "Produk : Kemasan : Daya Jual", "Pembinaan : KUD : Tani"], answer: 2, exp: "Penampilan adalah luarnya dan keahlian adalah nilainya; sama seperti kemasan dan daya jual produk." },
+      { id: "V7", level: "rendah", topic: "B. Indonesia (Analogi)", text: "Panggung : Pentas = ...", options: ["Layar : Video", "Gambar : Kamera", "Warna : Variasi", "Jejak : Pendaki"], answer: 0, exp: "Panggung adalah tempat menampilkan pentas; layar adalah tempat menampilkan video." },
+      { id: "V8", level: "menengah", topic: "B. Indonesia (Analogi)", text: "Publik : Privat = ...", options: ["Dengar : Tangkap", "Menempel : Rapat", "Bohong : Dusta", "Diferensiasi : Ekuivalensi"], answer: 3, exp: "Publik berlawanan dengan privat; diferensiasi berlawanan dengan ekuivalensi." },
+      { id: "V9", level: "tinggi", topic: "B. Inggris (Analogy)", text: "OSTRACIZE : COMMUNITY :: ...", options: ["Reject : Proposal", "Isolate : Group", "Punish : Law", "Eradicate : Pest"], answer: 1, exp: "To ostracize is to isolate someone from a community/group." },
+      { id: "V10", level: "tinggi", topic: "B. Inggris (Analogy)", text: "DILETTANTE : ART :: ...", options: ["Connoisseur : Wine", "Novice : Skill", "Fanatic : Religion", "Critic : Literature"], answer: 1, exp: "A dilettante has a superficial interest in art, like a novice lacks deep mastery of a skill." },
+      { id: "V11", level: "menengah", topic: "B. Inggris (Synonym)", text: "PROCLIVITY means...", options: ["a hesitation before doing something", "a thing that grows on top of something", "an official way of doing something", "a tendency to choose or do something regularly"], answer: 3, exp: "Proclivity means a natural inclination or tendency." },
+      { id: "V12", level: "rendah", topic: "B. Inggris (Synonym)", text: "Brimful has the closest meaning to...", options: ["Unoccupied", "Desolated", "Peaceful", "Overloaded"], answer: 3, exp: "Brimful means full to the brim / overloaded." },
+      { id: "V13", level: "tinggi", topic: "B. Inggris (Antonym)", text: "STRIDENT >< ...", options: ["Muffled", "Murky", "Muddled", "Monastic"], answer: 0, exp: "Strident (loud and harsh) is opposite to muffled (softened/quiet)." },
+      { id: "V14", level: "menengah", topic: "B. Inggris (Antonym)", text: "GAUDY >< ...", options: ["August", "Puerile", "Drab", "Garish"], answer: 2, exp: "Gaudy (bright and showy) is opposite to drab (dull)." },
+      { id: "V15", level: "rendah", topic: "B. Inggris (Analogy)", text: "Paw is related to Cat in the same way as Hoof is related to...", options: ["Lamb", "Elephant", "Lion", "Horse"], answer: 3, exp: "A horse has hooves just as a cat has paws." }
+    ]
+  },
+  {
+    id: 4,
+    name: "Kemampuan Akademik",
+    subtitle: "IPA & IPS",
+    durationMin: 36,
+    token: "AKAD2027",
+    targetCount: 16,
+    questions: [
+      { id: "A1", level: "rendah", topic: "IPA (Kimia)", text: "Sepotong pita magnesium berwarna abu-abu dibakar ternyata menghasilkan serbuk putih. Peristiwa ini merupakan perubahan kimia karena...", options: ["Tidak dihasilkan zat baru", "Terjadinya perubahan wujud sementara", "Perubahan bentuk pita menjadi serbuk", "Menghasilkan zat baru yang sifat dan jenisnya berbeda"], answer: 3, exp: "Pembakaran menghasilkan magnesium oksida (zat baru)." },
+      { id: "A2", level: "rendah", topic: "IPA (Biologi)", text: "Faktor eksternal: (1) Suhu, (2) Cahaya, (3) Air dan mineral, (4) Ketersediaan oksigen. Faktor utama berlangsungnya fotosintesis adalah...", options: ["1 dan 2", "2 dan 3", "2 dan 4", "3 dan 4"], answer: 1, exp: "Fotosintesis membutuhkan cahaya dan air." },
+      { id: "A3", level: "menengah", topic: "IPA (Fisika)", diagram: DIAGRAMS.a3_forces, text: "Besar resultan gaya yang mempengaruhi benda di bawah ini adalah...", options: ["30 N", "25 N", "5 N", "10 N"], answer: 2, exp: "Resultan = F₃ - (F₁ + F₂) = 30 - (15 + 10) = 5 N ke kiri." },
+      { id: "A4", level: "menengah", topic: "IPA (Biologi)", text: "Gangguan pada persendian karena adanya penimbunan asam urat disebut...", options: ["Fraktura", "Arthritis eksudatif", "Arthritis sikka", "Arthritis asam urat"], answer: 3, exp: "Penumpukan asam urat di sendi disebut arthritis asam urat (gout)." },
+      { id: "A5", level: "menengah", topic: "IPA (Kimia)", text: "Rumus empiris dari rumus molekul glukosa C₆H₁₂O₆ adalah...", options: ["CO₂", "CH₂O", "C₂H₂O", "CHO₃"], answer: 1, exp: "Bagi semua indeks dengan 6 → CH₂O." },
+      { id: "A6", level: "tinggi", topic: "IPA (Fisika)", text: "Pada pengukuran panjang benda diperoleh hasil 0,7060 m. Banyaknya angka penting hasil pengukuran tersebut adalah...", options: ["Dua", "Tiga", "Empat", "Lima"], answer: 2, exp: "Angka penting: 7, 0, 6, 0 (empat angka penting)." },
+      { id: "A7", level: "tinggi", topic: "IPA (Fisika)", diagram: DIAGRAMS.a7_lens, text: "Diagram di bawah ini meletakkan sebuah benda di depan lensa cembung dengan jarak fokus dan posisi benda seperti gambar. Jarak bayangan yang dibentuk berada dari lensa sejauh...", options: ["12 cm", "28 cm", "48 cm", "60 cm"], answer: 3, exp: "1/s' = 1/12 - 1/15 = (5 - 4)/60 = 1/60 → s' = 60 cm." },
+      { id: "A8", level: "tinggi", topic: "IPA (Biologi)", text: "Kelebihan konservasi organisme langka di habitat aslinya (insitu) adalah...", options: ["Tidak membutuhkan tempat luas", "Pengamatan populasi lebih mudah", "Dapat dijadikan objek wisata", "Tidak membutuhkan proses adaptasi sehingga kegagalannya kecil"], answer: 3, exp: "Habitat asli mencegah stres adaptasi." },
+      { id: "A9", level: "rendah", topic: "IPS (Sejarah)", text: "Teori masuknya Hindu-Budha lewat orang asli Indonesia yang belajar ke India disebut teori...", options: ["Sudra", "Arus Balik", "Brahmana", "Waisya"], answer: 1, exp: "Teori Arus Balik dikemukakan oleh F.D.K. Bosch." },
+      { id: "A10", level: "rendah", topic: "IPS (Geografi)", text: "Peristiwa gunung meletus, gempa bumi, dan longsor merupakan contoh aspek geosfer pada lapisan...", options: ["Antroposfer", "Litosfer", "Hidrosfer", "Atmosfer"], answer: 1, exp: "Litosfer adalah lapisan kulit bumi/batuan." },
+      { id: "A11", level: "menengah", topic: "IPS (Ekonomi)", text: "Kerja sama regional antarnegara Eropa dalam bidang ekonomi tercermin dalam organisasi...", options: ["MEE", "IMF", "APEC", "NATO"], answer: 0, exp: "MEE (Masyarakat Ekonomi Eropa)." },
+      { id: "A12", level: "menengah", topic: "IPS (Sosiologi)", text: "Contoh hubungan sosial yang bersifat asosiatif adalah...", options: ["Kompetisi sepak bola", "Demo kenaikan BBM", "Kerja bakti di lingkungan", "Persaingan tarif murah"], answer: 2, exp: "Kerja bakti merupakan bentuk kerja sama (asosiatif)." },
+      { id: "A13", level: "menengah", topic: "IPS (Sosiologi)", text: "Proses bertemunya dua kebudayaan tanpa menghilangkan sifat kepribadian kebudayaan asal disebut...", options: ["Akulturasi", "Asimilasi", "Difusi", "Amalgamasi"], answer: 0, exp: "Akulturasi mempertahankan ciri khas budaya asal." },
+      { id: "A14", level: "tinggi", topic: "IPS (Ekonomi)", text: "Sebuah pasar dinyatakan sebagai 'Pasar Abstrak' apabila...", options: ["Penjual dan pembeli tidak bertemu langsung maupun tidak langsung", "Barang diperjualbelikan tersedia di lokasi", "Membutuhkan tempat pertemuan", "Terjadi tawar menawar secara langsung"], answer: 0, exp: "Transaksi terjadi tanpa kehadiran fisik barang/tatap muka langsung." },
+      { id: "A15", level: "tinggi", topic: "IPS (Geografi)", text: "Yang termasuk tenaga eksogen dari daftar: (1) Vulkanisme, (2) Gempa bumi, (3) Tektonisme, (4) Pelapukan, (5) Erosi, (6) Pengendapan adalah...", options: ["1, 2 dan 3", "1, 3 dan 4", "2, 3 dan 5", "4, 5 dan 6"], answer: 3, exp: "Pelapukan, erosi, dan pengendapan berasal dari luar bumi (eksogen)." },
+      { id: "A16", level: "rendah", topic: "IPS (Geografi)", text: "Lapisan atmosfer pada ketinggian 50-80 km yang melindungi bumi dari kejatuhan meteor adalah...", options: ["Troposfer", "Stratosfer", "Mesosfer", "Termosfer"], answer: 2, exp: "Mesosfer membakar meteor yang jatuh ke bumi." }
+    ]
+  },
+  {
+    id: 5,
+    name: "Survei Karakter",
+    subtitle: "Integritas, Empati & Kepemimpinan",
+    durationMin: 30,
+    token: "KAR2027",
+    targetCount: 10,
+    questions: [
+      { id: "K1", level: "rendah", topic: "Toleransi", text: "Saat mengikuti jambore nasional dan menyaksikan pentas seni berbagai daerah, hal yang harus dilakukan Edo adalah...", options: ["Tidak meremehkan dan menghina kesenian budaya lain", "Menganggap suku asalnya paling bagus", "Membanggakan kesenian khas suku asalnya saja", "Hanya menyaksikan budaya daerahnya"], answer: 0, exp: "Menghargai keberagaman budaya adalah cerminan toleransi." },
+      { id: "K2", level: "menengah", topic: "Empati", text: "Teman Anda terlihat ceria tetapi sebenarnya mengalami tekanan mental berat dan meminta Anda tidak memberi tahu siapa pun. Tindakan Anda adalah...", options: ["Mengabaikannya karena urusan pribadi", "Tetap mendukungnya dan mencari bantuan yang aman serta terpercaya bila diperlukan", "Menyebarkan ceritanya agar mendapat perhatian", "Menjauh karena bingung"], answer: 1, exp: "Dukungan positif dan menghubungkan ke pihak tepercaya menjaga keselamatan teman." },
+      { id: "K3", level: "menengah", topic: "Kedewasaan", text: "Saat rapat organisasi, ide Anda ditolak dan dianggap kurang realistis oleh sebagian besar anggota. Reaksi Anda adalah...", options: ["Marah dan menolak bekerja sama", "Mendengarkan masukan lalu memperbaiki ide yang masih kurang", "Menyerang balik ide anggota lain", "Tidak mau lagi berpendapat"], answer: 1, exp: "Sikap terbuka terhadap kritik membangun kualitas tim." },
+      { id: "K4", level: "rendah", topic: "Kepedulian Sosial", text: "Di MRT yang penuh, ada Ibu hamil yang tidak mendapat kursi prioritas. Tindakan Mita dan teman-temannya adalah...", options: ["Melakukan undian", "Tetap duduk karena bukan kursi prioritas", "Meminta penumpang lain berdiri", "Dengan kesadaran memberikan tempat duduk kepada Ibu hamil"], answer: 3, exp: "Mengutamakan empati dan kepedulian di ruang publik." },
+      { id: "K5", level: "rendah", topic: "Kejujuran", text: "Tiara lupa mengerjakan tugas matematika yang harus dikumpulkan pagi ini. Sikap yang paling tepat adalah...", options: ["Tidak berangkat sekolah alasan sakit", "Tetap berangkat sekolah dan meminta maaf jujur kepada guru", "Beralasan tugas tertinggal di rumah", "Absen saat jam matematika"], answer: 1, exp: "Jujur dan bertanggung jawab atas kelalaian sendiri." },
+      { id: "K6", level: "tinggi", topic: "Kepemimpinan", text: "Sebagai ketua panitia acara besar, terjadi kesalahan teknis yang membuat tamu kecewa. Tindakan Anda adalah...", options: ["Menyalahkan divisi teknis di depan umum", "Tetap tenang, meminta maaf, dan segera mengoordinasikan solusi", "Menghindar dari tamu", "Membiarkan anggota lain menghadapi"], answer: 1, exp: "Pemimpin mengambil tanggung jawab dan fokus pada solusi." },
+      { id: "K7", level: "menengah", topic: "Sportivitas", text: "Dalam seleksi pertukaran pelajar yang ketat, seorang peserta sengaja menjatuhkan reputasi teman-temannya. Sikap Anda adalah...", options: ["Mengikuti cara yang sama", "Tetap fokus meningkatkan kemampuan diri secara jujur", "Membalas menyebarkan kelemahannya", "Mengundurkan diri"], answer: 1, exp: "Menjaga integritas dan fokus pada peningkatan diri." },
+      { id: "K8", level: "tinggi", topic: "Manajemen Konflik", text: "Dalam diskusi kelompok, konflik membuat kerja lambat dan anggota meminta Anda mengambil keputusan sepihak. Yang sebaiknya Anda lakukan adalah...", options: ["Mengambil keputusan sendiri tanpa mendengar", "Tetap membuka ruang diskusi sambil mengarahkan kelompok menuju kesepakatan", "Membiarkan konflik berlangsung", "Menarik diri dari kepemimpinan"], answer: 1, exp: "Musyawarah terarah menghasilkan keputusan yang lebih baik dan solid." },
+      { id: "K9", level: "tinggi", topic: "Integritas", text: "Dalam program kewirausahaan, anggota mengusulkan promosi yang melebih-lebihkan kualitas produk demi target tinggi. Sikap Anda adalah...", options: ["Menyetujui karena hasil lebih penting", "Menolak dan mencari cara promosi yang tetap menarik tetapi jujur", "Membiarkan anggota lain memutuskan", "Mengurangi keterlibatan"], answer: 1, exp: "Kejujuran dalam berusaha menjaga kepercayaan jangka panjang." },
+      { id: "K10", level: "rendah", topic: "Peduli Lingkungan", text: "Setelah membeli minuman saat bersepeda, Sari kesulitan mencari tempat sampah. Tindakan yang tepat adalah...", options: ["Menyimpan sampah botol hingga menemukan tempat sampah", "Memberikan ke penjualnya kembali", "Membuang di pinggir jalan", "Membuang di tempat tersembunyi"], answer: 0, exp: "Disiplin menjaga kebersihan lingkungan." }
+    ]
+  }
+];
+
+let selectedStageId = null;
+let currentStage = null;
+let timerInterval = null;
+let timeRemaining = 0;
+let pool = { rendah: [], menengah: [], tinggi: [] };
+let currentQuestion = null;
+let currentLevel = "menengah";
+let selectedOptionIndex = null;
+let history = [];
+let totalScore = 0;
+let maxPossibleScore = 0;
+
+function renderHome() {
+  const container = document.getElementById("stage-cards");
+  container.innerHTML = STAGES.map(s => `
+    <div onclick="selectStage(${s.id})" id="card-${s.id}"
+      class="cursor-pointer rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white p-4 transition flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Tahap ${s.id}</span>
+          <span class="text-xs font-mono text-slate-400">${s.durationMin} mnt</span>
+        </div>
+        <h3 class="font-bold text-slate-900 text-base">${s.name}</h3>
+        <p class="text-xs text-slate-500 mt-0.5">${s.subtitle}</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <span class="text-slate-600 font-medium">${s.questions.length} soal tersedia</span>
+        <span class="font-mono font-bold text-slate-400">Token: ${s.token}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function selectStage(id) {
+  selectedStageId = id;
+  STAGES.forEach(s => {
+    const el = document.getElementById(`card-${s.id}`);
+    if (s.id === id) {
+      el.classList.add("border-indigo-600", "bg-indigo-50/40");
+      el.classList.remove("border-slate-200", "bg-white");
+    } else {
+      el.classList.remove("border-indigo-600", "bg-indigo-50/40");
+      el.classList.add("border-slate-200", "bg-white");
+    }
+  });
+  const stage = STAGES.find(s => s.id === id);
+  document.getElementById("selected-stage-name").textContent = `Tahap ${stage.id}: ${stage.name}`;
+  document.getElementById("token-input").value = "";
+  document.getElementById("token-error").classList.add("hidden");
+  document.getElementById("token-panel").classList.remove("hidden");
+}
+
+function autoFillToken() {
+  if (!selectedStageId) return;
+  const stage = STAGES.find(s => s.id === selectedStageId);
+  document.getElementById("token-input").value = stage.token;
+  document.getElementById("token-error").classList.add("hidden");
+}
+
+function startSelectedStage() {
+  const stage = STAGES.find(s => s.id === selectedStageId);
+  const input = document.getElementById("token-input").value.trim().toUpperCase();
+  if (input !== stage.token) {
+    document.getElementById("token-error").classList.remove("hidden");
+    return;
+  }
+  startStage(stage);
+}
+
+function startStage(stage) {
+  currentStage = stage;
+  pool = {
+    rendah: stage.questions.filter(q => q.level === "rendah"),
+    menengah: stage.questions.filter(q => q.level === "menengah"),
+    tinggi: stage.questions.filter(q => q.level === "tinggi")
+  };
+  history = [];
+  totalScore = 0;
+  maxPossibleScore = stage.questions.length * 3;
+  currentLevel = "menengah";
+  timeRemaining = stage.durationMin * 60;
+
+  document.getElementById("screen-home").classList.add("hidden");
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("screen-exam").classList.remove("hidden");
+  document.getElementById("header-status").classList.remove("hidden");
+  document.getElementById("stage-badge").textContent = `Tahap ${stage.id}: ${stage.name}`;
+  document.getElementById("q-total").textContent = stage.questions.length;
+
+  startTimer();
+  loadNextQuestion();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerDisplay();
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      finishStage();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeRemaining / 60);
+  const s = timeRemaining % 60;
+  document.getElementById("timer-display").textContent =
+    `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function pickQuestion(preferredLevel) {
+  const fallbackOrder = preferredLevel === "tinggi"
+    ? ["tinggi", "menengah", "rendah"]
+    : preferredLevel === "rendah"
+      ? ["rendah", "menengah", "tinggi"]
+      : ["menengah", "tinggi", "rendah"];
+
+  for (const lvl of fallbackOrder) {
+    if (pool[lvl].length > 0) {
+      currentLevel = lvl;
+      return pool[lvl].shift();
+    }
+  }
+  return null;
+}
+
+function loadNextQuestion() {
+  currentQuestion = pickQuestion(currentLevel);
+  if (!currentQuestion) {
+    finishStage();
+    return;
+  }
+  selectedOptionIndex = null;
+  const idx = history.length + 1;
+  const total = currentStage.questions.length;
+
+  document.getElementById("q-index").textContent = idx;
+  document.getElementById("progress-bar").style.width = `${((idx - 1) / total) * 100}%`;
+  document.getElementById("q-topic").textContent = currentQuestion.topic;
+
+  const badgeText = `Level ${LEVEL_LABEL[currentLevel]} • ${LEVEL_POINTS[currentLevel]} Poin`;
+  const levelBadge = document.getElementById("level-badge");
+  const qLevelTag = document.getElementById("q-level-tag");
+  levelBadge.textContent = badgeText;
+  qLevelTag.textContent = badgeText;
+  levelBadge.className = `text-xs font-bold px-3 py-1 rounded-full ${LEVEL_STYLE[currentLevel]}`;
+  qLevelTag.className = `text-xs font-bold px-2.5 py-1 rounded-md ${LEVEL_STYLE[currentLevel]}`;
+
+  const passageBox = document.getElementById("passage-box");
+  if (currentQuestion.passage) {
+    passageBox.textContent = currentQuestion.passage;
+    passageBox.classList.remove("hidden");
+  } else {
+    passageBox.classList.add("hidden");
+  }
+
+  document.getElementById("question-text").textContent = currentQuestion.text;
+
+  // Render inline SVG diagram when present
+  const diagramBox = document.getElementById("diagram-box");
+  if (currentQuestion.diagram) {
+    diagramBox.innerHTML = currentQuestion.diagram;
+    diagramBox.classList.remove("hidden");
+  } else {
+    diagramBox.innerHTML = "";
+    diagramBox.classList.add("hidden");
+  }
+
+  const letters = ["A", "B", "C", "D"];
+  document.getElementById("options-container").innerHTML = currentQuestion.options.map((opt, i) => `
+    <button type="button" onclick="chooseOption(${i})" id="opt-${i}"
+      class="option-card w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+      <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">
+        ${letters[i]}
+      </span>
+      <span class="text-sm sm:text-base text-slate-800 pt-0.5">${opt}</span>
+    </button>
+  `).join("");
+}
+
+function chooseOption(i) {
+  selectedOptionIndex = i;
+  currentQuestion.options.forEach((_, idx) => {
+    const el = document.getElementById(`opt-${idx}`);
+    if (idx === i) el.classList.add("option-selected");
+    else el.classList.remove("option-selected");
+  });
+}
+
+function submitAnswer(skipped) {
+  if (!skipped && selectedOptionIndex === null) {
+    alert("Silakan pilih salah satu jawaban terlebih dahulu atau klik 'Lewati (0 Poin)'.");
+    return;
+  }
+  const chosen = skipped ? null : selectedOptionIndex;
+  const isCorrect = !skipped && chosen === currentQuestion.answer;
+  const earned = isCorrect ? LEVEL_POINTS[currentLevel] : 0;
+  totalScore += earned;
+
+  history.push({
+    question: currentQuestion,
+    level: currentLevel,
+    chosen,
+    isCorrect,
+    earned
+  });
+
+  // CAT Adaptive Rule: Benar -> Tinggi, Salah/Kosong -> Rendah
+  currentLevel = isCorrect ? "tinggi" : "rendah";
+  loadNextQuestion();
+}
+
+function finishStage() {
+  clearInterval(timerInterval);
+  document.getElementById("screen-exam").classList.add("hidden");
+  document.getElementById("screen-result").classList.remove("hidden");
+
+  const correctCount = history.filter(h => h.isCorrect).length;
+  const wrongCount = history.length - correctCount;
+  const pct = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
+
+  document.getElementById("result-stage-title").textContent =
+    `Tahap ${currentStage.id}: ${currentStage.name} (${currentStage.subtitle})`;
+  document.getElementById("res-score").textContent = totalScore;
+  document.getElementById("res-max-score").textContent = `maks. ${maxPossibleScore} poin`;
+  document.getElementById("res-correct").textContent = correctCount;
+  document.getElementById("res-wrong").textContent = wrongCount;
+  document.getElementById("res-pct").textContent = `${pct}%`;
+
+  const trail = document.getElementById("adaptive-trail");
+  trail.innerHTML = history.map((h, i) => `
+    <div class="px-3 py-1.5 rounded-lg text-xs font-bold border ${h.isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-rose-50 border-rose-300 text-rose-800'}">
+      #${i + 1} ${LEVEL_LABEL[h.level]} (${h.isCorrect ? '+' + h.earned : '0'})
+    </div>
+  `).join("");
+
+  const nextBtn = document.getElementById("btn-next-stage");
+  if (currentStage.id < STAGES.length) {
+    nextBtn.classList.remove("hidden");
+    nextBtn.textContent = `Lanjut ke Tahap ${currentStage.id + 1} →`;
+  } else {
+    nextBtn.classList.add("hidden");
+  }
+
+  const letters = ["A", "B", "C", "D"];
+  document.getElementById("review-list").innerHTML = history.map((h, i) => `
+    <div class="p-4 rounded-xl border ${h.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold text-slate-700">Soal #${i + 1} • ${h.question.topic}</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${LEVEL_STYLE[h.level]}">
+          ${LEVEL_LABEL[h.level]} (${h.isCorrect ? '+' + h.earned : '0'} poin)
+        </span>
+      </div>
+      <p class="text-sm font-medium text-slate-900 mb-2">${h.question.text}</p>
+      ${h.question.diagram ? `<div class="svg-diagram my-3 flex justify-center bg-white p-3 rounded-lg border border-slate-200">${h.question.diagram}</div>` : ''}
+      <div class="text-xs space-y-1 text-slate-700">
+        <div>Jawaban Anda: <strong>${h.chosen === null ? 'Dilewati' : letters[h.chosen] + '. ' + h.question.options[h.chosen]}</strong></div>
+        <div>Kunci Jawaban: <strong class="text-emerald-700">${letters[h.question.answer]}. ${h.question.options[h.question.answer]}</strong></div>
+        <div class="pt-1 text-slate-600"><em>Pembahasan:</em> ${h.question.exp}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function backToHome() {
+  clearInterval(timerInterval);
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("header-status").classList.add("hidden");
+  document.getElementById("screen-home").classList.remove("hidden");
+}
+
+function goToNextStage() {
+  const nextStage = STAGES.find(s => s.id === currentStage.id + 1);
+  if (nextStage) startStage(nextStage);
+}
+
+renderHome();
+</script>
+</body>
+</html>
